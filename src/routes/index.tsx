@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import "../ambient-background.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -206,7 +207,16 @@ function Hero() {
 
 function Home() {
   return (
-    <div className="page-enter">
+    <div className="page-enter home-ambient">
+    <div className="ambient-bg" aria-hidden="true">
+  <span className="ambient-orb o1" />
+  <span className="ambient-orb o2" />
+  <span className="ambient-orb o3" />
+  <i className="ambient-dot d1" />
+  <i className="ambient-dot d2" />
+  <i className="ambient-dot d3" />
+  <i className="ambient-dot d4" />
+</div>
       <Hero />
 
       <section className="bg-soft">

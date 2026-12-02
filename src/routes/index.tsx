@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import "../ambient-background.css";
 import "../nav-buttons.css";
 import "../scroll-reveal.css";
+import { initScrollReveal } from "../scroll-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -208,6 +209,9 @@ function Hero() {
 }
 
 function Home() {
+    useEffect(() => {
+    return initScrollReveal({ hero: ".hero-root" });
+  }, []);
   return (
     <div className="page-enter home-ambient">
     <div className="ambient-bg" aria-hidden="true">

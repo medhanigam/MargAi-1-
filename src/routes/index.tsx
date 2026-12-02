@@ -1,3 +1,4 @@
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
@@ -56,32 +57,157 @@ function DeskIllustration() {
   );
 }
 
-function Home() {
+
+/* ---------- Hero helpers (animations only; no content changes) ---------- */
+
+const HEADLINE_WORDS: { text: string; accent?: boolean }[] = [
+  { text: "Build" },
+  { text: "a" },
+  { text: "Stronger" },
+  { text: "Resume." },
+  { text: "Grow", accent: true },
+  { text: "Your" },
+  { text: "Career." },
+];
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+/** Writes scroll + pointer position to CSS variables on the hero for parallax. */
+function useHeroParallax(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let frame = 0;
+    let sy = 0;
+    let mx = 0;
+    let my = 0;
+
+    const write = () => {
+      frame = 0;
+      el.style.setProperty("--sy", String(sy));
+      el.style.setProperty("--mx", mx.toFixed(3));
+      el.style.setProperty("--my", my.toFixed(3));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(write);
+    };
+    const onScroll = () => {
+      sy = Math.min(window.scrollY, 800);
+      schedule();
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      schedule();
+    };
+    const onLeave = () => {
+      mx = 0;
+      my = 0;
+      schedule();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (finePointer) {
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerleave", onLeave);
+    }
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+}
+
+/** Decorative background: gradient drift, glows and floating shapes. */
+function HeroBackdrop() {
   return (
-    <div className="page-enter">
-      <section className="bg-hero overflow-hidden">
-        <div className="wrap grid items-center gap-8 py-12 lg:min-h-[600px] lg:grid-cols-[1.1fr_1fr] lg:py-0">
-          <div>
-            <h1 className="text-[clamp(40px,5.6vw,72px)] leading-[1.08] font-extrabold tracking-[-1.5px]">
-              Build a Stronger Resume. <span className="text-primary">Grow</span> Your Career.
-            </h1>
-            <p className="mt-6 mb-8 max-w-[560px] text-[22px] text-muted-foreground">
-              Get expert guidance, personalized resume reviews, and career advice to land your dream job.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Button asChild variant="hero" size="xl">
+    <div className="hero-backdrop" aria-hidden="true">
+      <div className="hero-aurora" />
+      <div className="hero-px-1 hero-glow-wrap hero-glow-a">
+        <div className="hero-glow" />
+      </div>
+      <div className="hero-px-1 hero-glow-wrap hero-glow-b">
+        <div className="hero-glow hero-glow-alt" />
+      </div>
+
+      <div className="hero-px-2 hero-floater top-[12%] left-[3%] hidden md:block">
+        <div className="hero-float hero-shape-ring size-16" style={{ animationDuration: "9s" }} />
+      </div>
+      <div className="hero-px-3 hero-floater top-[9%] right-[6%]">
+        <div className="hero-float hero-shape-orb size-10 md:size-14" style={{ animationDuration: "7s", animationDelay: "-2s" }} />
+      </div>
+      <div className="hero-px-2 hero-floater bottom-[10%] left-[44%] hidden lg:block">
+        <div className="hero-float hero-shape-square size-12" style={{ animationDuration: "10s", animationDelay: "-4s" }} />
+      </div>
+      <div className="hero-px-3 hero-floater bottom-[16%] left-[2%] hidden md:block">
+        <div className="hero-float hero-shape-orb size-5" style={{ animationDuration: "6s", animationDelay: "-1s" }} />
+      </div>
+      <div className="hero-px-1 hero-floater top-[38%] left-[49%] hidden lg:block">
+        <div className="hero-float hero-shape-ring size-7" style={{ animationDuration: "8s", animationDelay: "-3s" }} />
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  useHeroParallax(ref);
+
+  return (
+    <section ref={ref} className="bg-hero hero-root relative isolate overflow-hidden">
+      <HeroBackdrop />
+      <div className="wrap relative z-10 grid items-center gap-8 py-12 lg:min-h-[600px] lg:grid-cols-[1.1fr_1fr] lg:py-0">
+        <div>
+          <h1 className="text-[clamp(40px,5.6vw,72px)] leading-[1.08] font-extrabold tracking-[-1.5px]">
+            {HEADLINE_WORDS.map((w, i) => (
+              <span key={i}>
+                <span className="hero-word-mask">
+                  <span className={w.accent ? "hero-word hero-grow text-primary" : "hero-word"} style={delay(150 + i * 90)}>
+                    {w.text}
+                  </span>
+                </span>
+                {i < HEADLINE_WORDS.length - 1 ? " " : null}
+              </span>
+            ))}
+          </h1>
+          <p className="hero-rise mt-6 mb-8 max-w-[560px] text-[22px] text-muted-foreground" style={delay(900)}>
+            Get expert guidance, personalized resume reviews, and career advice to land your dream job.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <div className="hero-rise" style={delay(1050)}>
+              <Button asChild variant="hero" size="xl" className="hero-cta">
                 <Link to="/resume">
                   Start Your Journey <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild variant="heroOutline" size="xl">
+            </div>
+            <div className="hero-rise" style={delay(1170)}>
+              <Button asChild variant="heroOutline" size="xl" className="hero-cta-ghost">
                 <Link to="/about">Learn More</Link>
               </Button>
             </div>
           </div>
-          <DeskIllustration />
         </div>
-      </section>
+        <div className="hero-px-3 hidden lg:block">
+          <div className="hero-in-right" style={delay(500)}>
+            <DeskIllustration />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Home() {
+  return (
+    <div className="page-enter">
+      <Hero />
 
       <section className="bg-soft">
         <div className="wrap grid gap-5 py-9 md:grid-cols-3">

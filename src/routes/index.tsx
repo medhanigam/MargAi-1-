@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import "../ambient-background.css";
+import "../nav-buttons.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({

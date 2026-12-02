@@ -278,3 +278,307 @@
     display: none !important;
   }
 }
+
+/* =====================================================================
+ * HERO ANIMATIONS (home page hero only)
+ * Everything below is scoped to hero-* classes. Only transform/opacity
+ * are animated (plus a one-time blur on entrance) for smooth 60fps.
+ * Colors come from the existing MargAi brand tokens.
+ * ===================================================================== */
+
+.hero-root {
+  --sy: 0;
+  --mx: 0;
+  --my: 0;
+}
+
+/* ---- Parallax layers (outer wrappers; inner elements do the floating) ---- */
+.hero-px-1 {
+  transform: translate3d(calc(var(--mx) * -6px), calc(var(--sy) * -0.03px + var(--my) * -4px), 0);
+}
+.hero-px-2 {
+  transform: translate3d(calc(var(--mx) * 12px), calc(var(--sy) * -0.07px + var(--my) * 8px), 0);
+}
+.hero-px-3 {
+  transform: translate3d(calc(var(--mx) * 18px), calc(var(--sy) * -0.12px + var(--my) * 12px), 0);
+}
+.hero-px-1,
+.hero-px-2,
+.hero-px-3 {
+  will-change: transform;
+  transition: transform 0.35s ease-out;
+}
+
+/* ---- Backdrop ---- */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Slow drifting gradient wash */
+.hero-aurora {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    oklch(0.577 0.213 283.3 / 0.1) 22%,
+    transparent 44%,
+    oklch(0.767 0.104 292.6 / 0.16) 66%,
+    transparent 88%
+  );
+  animation: hero-aurora-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Soft glows in brand violet */
+.hero-glow-wrap {
+  position: absolute;
+}
+.hero-glow-a {
+  top: -18%;
+  left: -8%;
+  width: 640px;
+  height: 640px;
+}
+.hero-glow-b {
+  right: -10%;
+  bottom: -26%;
+  width: 720px;
+  height: 720px;
+}
+.hero-glow {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, oklch(0.474 0.231 278.2 / 0.22) 0%, oklch(0.474 0.231 278.2 / 0.08) 38%, transparent 68%);
+  animation: hero-glow-breathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hero-glow-alt {
+  background: radial-gradient(circle, oklch(0.767 0.104 292.6 / 0.34) 0%, oklch(0.767 0.104 292.6 / 0.1) 40%, transparent 68%);
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+
+/* Floating decorative shapes */
+.hero-floater {
+  position: absolute;
+}
+.hero-float {
+  animation: hero-float-y 8s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-shape-ring {
+  border-radius: 9999px;
+  border: 2px solid oklch(0.474 0.231 278.2 / 0.22);
+}
+.hero-shape-orb {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, oklch(0.767 0.104 292.6 / 0.7), oklch(0.474 0.231 278.2 / 0.28));
+}
+.hero-shape-square {
+  border-radius: 14px;
+  border: 2px solid oklch(0.767 0.104 292.6 / 0.45);
+  background: oklch(0.767 0.104 292.6 / 0.12);
+  rotate: 18deg;
+}
+
+/* ---- Entrance animations ---- */
+.hero-rise {
+  opacity: 0;
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.hero-in-right {
+  opacity: 0;
+  animation: hero-in-right 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Headline: masked word-by-word reveal */
+.hero-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.hero-word {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: hero-word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* "Grow": slow gradient shimmer in brand colors (falls back to text-primary) */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-grow {
+    background-image: linear-gradient(
+      100deg,
+      oklch(0.474 0.231 278.2) 0%,
+      oklch(0.62 0.2 285) 35%,
+      oklch(0.406 0.198 278) 60%,
+      oklch(0.474 0.231 278.2) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation:
+      hero-word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hero-shimmer 6s linear 1.4s infinite;
+    animation-delay: var(--d, 0ms), 1.4s;
+  }
+}
+
+/* ---- CTA hover animations (scoped; shared Button component untouched) ---- */
+.hero-cta,
+.hero-cta-ghost {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.hero-cta svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-cta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.35), transparent);
+  transform: translateX(0) skewX(-20deg);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 24px oklch(0.474 0.231 278.2 / 0.35),
+    0 0 0 4px oklch(0.474 0.231 278.2 / 0.12);
+}
+.hero-cta:hover::before {
+  transform: translateX(520%) skewX(-20deg);
+}
+.hero-cta:hover svg {
+  transform: translateX(4px);
+}
+.hero-cta:active,
+.hero-cta-ghost:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+.hero-cta-ghost:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px oklch(0.474 0.231 278.2 / 0.14);
+}
+
+/* ---- Keyframes ---- */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes hero-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px) scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes hero-word-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes hero-shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: -220% 50%;
+  }
+}
+@keyframes hero-aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-40%, 0, 0);
+  }
+}
+@keyframes hero-glow-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+@keyframes hero-float-y {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) rotate(6deg);
+  }
+}
+
+/* ---- Accessibility: reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora,
+  .hero-glow,
+  .hero-float,
+  .hero-grow {
+    animation: none !important;
+  }
+  .hero-rise,
+  .hero-in-right,
+  .hero-word {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .hero-px-1,
+  .hero-px-2,
+  .hero-px-3 {
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-cta::before {
+    display: none;
+  }
+}

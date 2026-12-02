@@ -1,0 +1,135 @@
+/* ==========================================================================
+   MargAI — homepage navbar + button interactions
+   Additive. Opt-in via two class names (no markup, text, links or hrefs change):
+     <header class="nav-premium"> ... </header>
+     existing buttons/CTAs get class="btn-premium" (add "btn-arrow" on primary CTAs only)
+   Uses the individual `scale` / `translate` properties instead of `transform`,
+   so it cannot clash with any transform-based hero entrance animation.
+   ========================================================================== */
+
+:root {
+  --nb-accent: 59 130 246;        /* match --amb-a from ambient-background.css */
+  --nb-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- Navbar ---------- */
+
+/* 1. Entrance: one soft fade/slide on load */
+.nav-premium {
+  animation: nb-enter .7s var(--nb-ease) backwards; /* backwards, not both: a lingering translate would trap fixed mobile menus */
+  transition: background-color .35s ease, box-shadow .35s ease,
+              backdrop-filter .35s ease, border-color .35s ease, padding .35s var(--nb-ease);
+}
+@keyframes nb-enter {
+  from { opacity: 0; translate: 0 -12px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* 2. Sticky: intentionally NOT forced here. Keep your header's existing positioning so the hero layout can't shift. */
+
+/* Scrolled state — class toggled by the optional script below */
+.nav-premium.is-scrolled {
+  background-color: rgb(10 15 30 / .72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+          backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / .06), 0 10px 30px -12px rgb(0 0 0 / .5);
+}
+
+/* 3. Link hover indicator: underline grows from centre */
+.nav-premium nav a,
+.nav-premium a[href="/"],
+.nav-premium a[href="/resume"],
+.nav-premium a[href="/career"],
+.nav-premium a[href="/about"] {
+  position: relative;
+  transition: color .25s ease, opacity .25s ease;
+}
+.nav-premium nav a:not(.btn-premium):not(:has(img, svg))::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(var(--nb-accent) / 0), rgb(var(--nb-accent)), rgb(var(--nb-accent) / 0));
+  scale: 0 1;
+  opacity: 0;
+  transition: scale .35s var(--nb-ease), opacity .25s ease;
+  pointer-events: none;
+}
+.nav-premium nav a:not(.btn-premium):not(:has(img, svg)):hover::after,
+.nav-premium nav a:not(.btn-premium):not(:has(img, svg)):focus-visible::after {
+  scale: 1 1;
+  opacity: .8;
+}
+
+/* 4. Active state — covers TanStack Router, React Router and plain aria-current */
+.nav-premium nav a[aria-current="page"]:not(:has(img, svg)),
+.nav-premium nav a[data-status="active"]:not(:has(img, svg)),
+.nav-premium nav a.active:not(:has(img, svg)) {
+  color: rgb(var(--nb-accent));
+}
+.nav-premium nav a[aria-current="page"]:not(:has(img, svg))::after,
+.nav-premium nav a[data-status="active"]:not(:has(img, svg))::after,
+.nav-premium nav a.active:not(:has(img, svg))::after {
+  scale: 1 1;
+  opacity: 1;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn-premium {
+  position: relative;
+  /* Only these properties transition, so nothing else is overridden */
+  transition: scale .3s var(--nb-ease), box-shadow .35s ease,
+              background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+
+/* hover: tiny lift + glow */
+.btn-premium:hover {
+  scale: 1.03;
+  box-shadow: 0 8px 28px -8px rgb(var(--nb-accent) / .55),
+              0 0 0 1px rgb(var(--nb-accent) / .25);
+}
+.btn-premium:active { scale: .98; transition-duration: .12s; }
+.btn-premium:focus-visible {
+  outline: 2px solid rgb(var(--nb-accent) / .9);
+  outline-offset: 3px;
+}
+
+/* Animated arrow — decorative pseudo-element, adds no real text or links */
+.btn-arrow::after {
+  content: "";
+  display: inline-block;
+  width: .55em; height: .55em;
+  margin-left: .55em;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 0;
+  vertical-align: .05em;
+  transition: translate .3s var(--nb-ease);
+}
+.btn-arrow:hover::after,
+.btn-arrow:focus-visible::after { translate: 4px 0; }
+
+/* ---------- Mobile ---------- */
+@media (hover: none) {
+  /* no sticky-hover glow on touch; keep press feedback */
+  .btn-premium:hover { scale: 1; box-shadow: none; }
+  .nav-premium nav a:not(.btn-premium):not(:has(img, svg)):hover::after { scale: 0 1; opacity: 0; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nav-premium { animation: none; }
+  .btn-premium, .btn-premium::after, .nav-premium nav a::after { transition: none; }
+  .btn-premium:hover { scale: 1; }
+}
+
+/* ==========================================================================
+   OPTIONAL scroll script (3 lines, paste anywhere that runs once on the homepage):
+
+   const h = document.querySelector('.nav-premium');
+   const f = () => h.classList.toggle('is-scrolled', scrollY > 12);
+   addEventListener('scroll', f, { passive: true }); f();
+   ========================================================================== */

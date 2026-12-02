@@ -1,0 +1,88 @@
+/* ==========================================================================
+   MargAI — homepage scroll animations (below the hero only)
+   Pairs with scroll-reveal.js, which tags elements at runtime, so no markup edits.
+   Content stays visible if JS fails: hiding only starts once JS adds .rv-ready.
+   Uses keyframe animations on opacity / translate / filter, and hover on
+   translate / scale / box-shadow, so nothing clashes with the hero or navbar.
+   ========================================================================== */
+
+:root {
+  /* One set of timing tokens keeps the whole page consistent */
+  --rv-dur: .8s;
+  --rv-ease: cubic-bezier(.22, 1, .36, 1);
+  --rv-distance: 28px;
+  --rv-stagger: 90ms;
+  --rv-accent: 59 130 246;      /* match your other accent variables */
+}
+
+/* ---------- Hidden state (only after JS is ready) ---------- */
+.rv-ready [data-rv]:not(.rv-in) { opacity: 0; }
+
+/* ---------- Reveal animations ---------- */
+.rv-in[data-rv="up"] {
+  animation: rv-up var(--rv-dur) var(--rv-ease) var(--rv-delay, 0ms) backwards;
+}
+/* Section headings: slide up plus a short blur-to-sharp */
+.rv-in[data-rv="heading"] {
+  animation: rv-heading calc(var(--rv-dur) + .1s) var(--rv-ease) var(--rv-delay, 0ms) backwards;
+}
+/* Cards: slide up with a very slight scale */
+.rv-in[data-rv="card"] {
+  animation: rv-card var(--rv-dur) var(--rv-ease) var(--rv-delay, 0ms) backwards;
+}
+
+@keyframes rv-up {
+  from { opacity: 0; translate: 0 var(--rv-distance); }
+}
+@keyframes rv-heading {
+  from { opacity: 0; translate: 0 calc(var(--rv-distance) * .8); filter: blur(6px); }
+}
+@keyframes rv-card {
+  from { opacity: 0; translate: 0 var(--rv-distance); scale: .97; }
+}
+
+/* ---------- Card hover (fill-mode is "backwards", so hover isn't blocked after the reveal) ---------- */
+[data-rv="card"] {
+  transition: translate .35s var(--rv-ease), box-shadow .35s ease, border-color .35s ease;
+}
+@media (hover: hover) {
+  [data-rv="card"]:hover {
+    translate: 0 -6px;
+    box-shadow: 0 18px 40px -18px rgb(var(--rv-accent) / .45),
+                0 0 0 1px rgb(var(--rv-accent) / .22);
+  }
+}
+
+/* ---------- Icon motion (emoji, svg, img or step-number badge at the start of a card) ---------- */
+[data-rv="card"] > :first-child:not(h1, h2, h3, h4, p),
+[data-rv="card"] svg,
+[data-rv="card"] img {
+  transition: scale .4s var(--rv-ease);
+  transform-origin: center;
+}
+@media (hover: hover) {
+  [data-rv="card"]:hover > :first-child:not(h1, h2, h3, h4, p),
+  [data-rv="card"]:hover svg,
+  [data-rv="card"]:hover img {
+    scale: 1.1;
+  }
+}
+
+/* ---------- Smooth scrolling ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* ---------- Smoother section-to-section feel ---------- */
+section[data-rv-section] { scroll-margin-top: 80px; }
+
+/* ---------- Mobile: shorter travel, faster stagger ---------- */
+@media (max-width: 768px) {
+  :root { --rv-distance: 18px; --rv-dur: .65s; --rv-stagger: 70ms; }
+}
+
+/* ---------- Reduced motion: show everything immediately ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rv-ready [data-rv]:not(.rv-in) { opacity: 1; }
+  [data-rv] { animation: none !important; transition: none !important; }
+}

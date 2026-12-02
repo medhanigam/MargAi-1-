@@ -27,7 +27,9 @@ export function Logo() {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="no-print sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-md">
+    
+    <header className="nav-premium no-print sticky top-0 z-50 border-b border-border bg-card/90 backdrop-blur-md">
+    
       <div className="wrap relative flex items-center justify-between gap-5 py-3.5">
         <Logo />
         <nav
@@ -48,7 +50,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Button asChild variant="hero" size="pill" className="hidden lg:inline-flex">
+        <Button asChild variant="hero" size="pill" className="btn-premium btn-arrow hidden lg:inline-flex"  >
           <Link to="/resume">
             Get Started <ArrowRight />
           </Link>
